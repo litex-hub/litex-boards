@@ -57,8 +57,13 @@ _io = [
     ("tp", 8, Pins("D18"), IOStandard("LVCMOS33")),
     ("tp", 9, Pins("C18"), IOStandard("LVCMOS33")),
 
-    # Not sure about this, but the documentation says 2X SPI
-    # and these pins are the standard configuration pins
+    # SPI Flash (N25Q064A, 8MB, 3.3V; clk accessed through STARTUPE2).
+    ("spiflash", 0,
+        Subsignal("cs_n", Pins("C23")),
+        Subsignal("mosi", Pins("B24")),
+        Subsignal("miso", Pins("A25")),
+        IOStandard("LVCMOS33")
+    ),
     ("spiflash2x", 0,
         Subsignal("cs_n", Pins("C23")),
         #Subsignal("clk",  Pins("")), # Accessed through STARTUPE2.
@@ -117,7 +122,11 @@ _io = [
         Subsignal("tx_n",  Pins("A3 B1 D1 F1"))
     ),
 
-    # SFP
+    # SFP (Bank 115 MGTREFCLK0: 156.25MHz).
+    ("sfp_refclk", 0,
+        Subsignal("p", Pins("H6")),
+        Subsignal("n", Pins("H5")),
+    ),
     ("sfp", 0,  # SFP CN1
         Subsignal("txp", Pins("H2")),
         Subsignal("txn", Pins("H1")),
@@ -205,7 +214,19 @@ class Platform(Xilinx7SeriesPlatform):
     default_clk_period = 1e9/200e6
 
     def __init__(self, toolchain="vivado"):
-        Xilinx7SeriesPlatform.__init__(self, "xc7k70t-fbg676-1", _io, toolchain=toolchain)
+        Xilinx7SeriesPlatform.__init__(self, "xc7k70t-fbg676-1", _io, _connectors, toolchain=toolchain)
+        self.add_platform_command("""
+set_property CFGBVS VCCO [current_design]
+set_property CONFIG_VOLTAGE 3.3 [current_design]
+""")
+        self.toolchain.bitstream_commands = [
+            "set_property BITSTREAM.CONFIG.SPI_BUSWIDTH 2 [current_design]",
+            "set_property BITSTREAM.CONFIG.CONFIGRATE 40 [current_design]",
+        ]
+        self.toolchain.additional_commands = [
+            "write_cfgmem -force -format bin -interface spix2 -size 8 "
+            "-loadbit \"up 0x0 {build_name}.bit\" -file {build_name}.bin"
+        ]
 
     def create_programmer(self):
         return OpenOCD("openocd_xc7_ft2232.cfg", "bscan_spi_xc7k70t.bit")
@@ -213,3 +234,4 @@ class Platform(Xilinx7SeriesPlatform):
     def do_finalize(self, fragment):
         Xilinx7SeriesPlatform.do_finalize(self, fragment)
         self.add_period_constraint(self.lookup_request("clk200", loose=True), 1e9/200e6)
+        self.add_period_constraint(self.lookup_request("clk50",  loose=True), 1e9/50e6)
