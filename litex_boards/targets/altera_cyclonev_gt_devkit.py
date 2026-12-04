@@ -654,6 +654,108 @@ def add_ddr3a_sources(platform, gateware_dir, *, with_ddr3b):
 
 # Ethernet -----------------------------------------------------------------------------------------
 
+# Board-specific code is generated into the build directory so this target remains standalone.
+_ETH_PHY_INIT_C = """
+/* SPDX-License-Identifier: BSD-2-Clause */
+#include <stdio.h>
+#include <bios/init.h>
+#include <libliteeth/mdio.h>
+#include <system.h>
+
+#define MII_BMCR          0x00
+#define MII_PHYSID1       0x02
+#define MII_PHYSID2       0x03
+#define MII_ADVERTISE     0x04
+#define MII_CTRL1000      0x09
+#define MARVELL_EXT_CTRL  0x14
+#define MARVELL_PAGE      0x16
+#define MARVELL_EXT_STAT  0x1b
+
+#define BMCR_RESET        0x8000
+#define BMCR_ANENABLE     0x1000
+#define BMCR_ANRESTART    0x0200
+#define ADVERTISE_10_100  0x03e0
+#define ADVERTISE_1000HD  0x0100
+#define ADVERTISE_1000FD  0x0200
+#define RGMII_RX_DELAY    0x0080
+#define RGMII_TX_DELAY    0x0002
+#define RGMII_MODE_MASK   0x000f
+#define RGMII_COPPER      0x000b
+#define FIBER_AUTO        0x8000
+
+static void cyclonev_gt_eth_init(void)
+{
+    int phy = -1;
+
+    /* Wait for the PHY to leave hardware reset before issuing MDIO commands. */
+    busy_wait(50);
+    for (int addr = 0; addr < 32; addr++) {
+        if (mdio_read(addr, MII_PHYSID1) == 0x0141 &&
+            (mdio_read(addr, MII_PHYSID2) & 0xfff0) == 0x0cc0) {
+            phy = addr;
+            break;
+        }
+    }
+    if (phy < 0) {
+        puts("Ethernet: Marvell 88E1111 not found");
+        return;
+    }
+
+    mdio_write(phy, MARVELL_PAGE, 0);
+    /* Copper RGMII, without automatic fiber/copper selection. */
+    int mode = mdio_read(phy, MARVELL_EXT_STAT);
+    mdio_write(phy, MARVELL_EXT_STAT, (mode & ~(FIBER_AUTO | RGMII_MODE_MASK)) | RGMII_COPPER);
+    /* PHY-side RX and TX clock delays match the target's RGMII constraints. */
+    int delays = mdio_read(phy, MARVELL_EXT_CTRL);
+    mdio_write(phy, MARVELL_EXT_CTRL, delays | RGMII_RX_DELAY | RGMII_TX_DELAY);
+    mdio_write(phy, MII_BMCR, BMCR_RESET | BMCR_ANENABLE);
+    for (int ms = 0; ms < 500; ms++) {
+        if (!(mdio_read(phy, MII_BMCR) & BMCR_RESET)) {
+            /* The datapath uses a fixed 125 MHz clock: advertise 1000/full only. */
+            int advertise = mdio_read(phy, MII_ADVERTISE);
+            mdio_write(phy, MII_ADVERTISE, advertise & ~ADVERTISE_10_100);
+            int gigabit = mdio_read(phy, MII_CTRL1000);
+            mdio_write(phy, MII_CTRL1000, (gigabit & ~ADVERTISE_1000HD) | ADVERTISE_1000FD);
+            mdio_write(phy, MII_BMCR, BMCR_ANENABLE | BMCR_ANRESTART);
+            printf("Ethernet: Marvell 88E1111 at MDIO %d, RGMII-ID 1000/full\\n", phy);
+            return;
+        }
+        busy_wait(1);
+    }
+    puts("Ethernet: Marvell PHY reset timed out");
+}
+define_init_func(cyclonev_gt_eth_init);
+"""
+
+_ETH_PHY_INIT_MAKEFILE = """include ../include/generated/variables.mak
+include $(SOC_DIRECTORY)/software/common.mak
+
+all: libc5gt_eth.a
+
+libc5gt_eth.a: phy.o
+\t$(AR) crs $@ $^
+
+phy.o: $(LIBC5GT_ETH_DIRECTORY)/phy.c
+\t$(compile)
+
+-include phy.d
+
+.PHONY: all
+"""
+
+def add_eth_phy_init(builder):
+    """Register the board's PHY initialization hook with the stock LiteX BIOS."""
+    if builder.soc.cpu_type is None:
+        return
+    source_dir = Path(builder.software_dir) / "libc5gt_eth"
+    source_dir.mkdir(parents=True, exist_ok=True)
+    (source_dir / "phy.c").write_text(_ETH_PHY_INIT_C)
+    (source_dir / "Makefile").write_text(_ETH_PHY_INIT_MAKEFILE)
+    builder.add_software_package("libc5gt_eth", src_dir=str(source_dir))
+    # The hook is discovered through .bios_init, not an explicit function call.
+    builder.add_software_library("libc5gt_eth", always_link=True)
+
+
 class CycloneVGTGigabitPHY(LiteXModule):
     """Fixed gigabit RGMII for the kit's 88E1111 with PHY-side clock delays."""
     dw          = 8
@@ -1107,6 +1209,8 @@ def main():
         **parser.soc_argdict)
 
     builder = Builder(soc, **parser.builder_argdict)
+    if args.with_ethernet or args.with_etherbone:
+        add_eth_phy_init(builder)
     if args.build:
         if args.with_ddr3b:
             ip_dir = args.ddr3b_ip_dir

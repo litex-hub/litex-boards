@@ -62,6 +62,8 @@ But this is just the starting point to create your own hardware! You can then:
 
 Please use `python3 -m litex_boards.targets.<board> --help` to see the various pre-built possibilities.
 
+See the [Cyclone V GT Ethernet guide](docs/altera_cyclonev_gt_devkit.md) for PHY initialization and a static-IP build example.
+
 For contributions and cleanup work, see the [target/platform style guide](docs/board_target_style.md),
 the [extensions guide](docs/extensions.md) and the generated [board inventory](docs/boards_inventory.md).
 
