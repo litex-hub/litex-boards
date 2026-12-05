@@ -84,9 +84,15 @@ _io = [
         Subsignal("clk_p", Pins("V11 V8"),         IOStandard("DIFF_SSTL18_II")),
         Subsignal("clk_n", Pins("W11 V7"),         IOStandard("DIFF_SSTL18_II")),
         Subsignal("dm",    Pins("U6 Y3 AB6 AD4"),  IOStandard("SSTL18_II")),
-        Subsignal("odt",   Pins("AA13"),           IOStandard("SSTL18_II")), # FIXME: re-adds AA12 when 2nd chip working
-        Subsignal("cs_n",  Pins("AD9"),            IOStandard("SSTL18_II")), # FIXME: re-adds AB12 when 2nd chip working
+        Subsignal("odt",   Pins("AA13"),           IOStandard("SSTL18_II")), # 2nd chip CS#/ODT: chips work together as a single 32-bit rank,
+        Subsignal("cs_n",  Pins("AD9"),            IOStandard("SSTL18_II")), # driven statically (CS# = 0, ODT = 1) in targets/hyvision_pcie_opt01_revf.py
         Misc("SLEW=FAST"),
+    ),
+    # CS#/ODT of the 2nd DDR2 chip.
+    # Do not add them to "ddram", LiteDRAM would then see two ranks instead of one.
+    ("ddram_chip1", 0,
+        Subsignal("cs_n", Pins("AB12"), IOStandard("SSTL18_II")),
+        Subsignal("odt",  Pins("AA12"), IOStandard("SSTL18_II")),
     ),
 
     ("pcie_x1", 0,

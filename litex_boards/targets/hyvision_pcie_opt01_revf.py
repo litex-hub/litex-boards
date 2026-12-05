@@ -98,8 +98,13 @@ class BaseSoC(SoCCore):
 
         # DDR2 SDRAM -------------------------------------------------------------------------------
         if not self.integrated_main_ram_size:
+            chip1 = platform.request("ddram_chip1")
+            self.comb += [
+                chip1.cs_n.eq(0),  # always selected
+                chip1.odt.eq(1),   # ODT enabled
+            ]
             self.ddrphy = s7ddrphy.K7DDRPHY(
-                pads         = PHYPadsReducer(platform.request("ddram"), [0, 1]),
+                pads         = PHYPadsReducer(platform.request("ddram"), [0, 1, 2, 3]),
                 memtype      = "DDR2",
                 nphases      = 2,
                 sys_clk_freq = sys_clk_freq)
