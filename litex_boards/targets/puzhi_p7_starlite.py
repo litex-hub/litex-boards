@@ -6,6 +6,31 @@
 # Copyright (c) 2025 Gwenhael Goavec-Merou <gwenhael.goavec-merou@trabucayre.com>
 # SPDX-License-Identifier: BSD-2-Clause
 
+# Note for PS DDR use by a softcore:
+# ---------------------------------
+# The SDCard must be removed or the board configured in JTAG Mode
+# 1. bitstream build
+# ./puzhi_p7_starlite.py --with-ps-ddr --cpu-type xxx --build
+#
+# 2. the PS must be configured with the ps7_init.tcl produced by Vivado during build:
+# In a script:
+# connect
+# targets -set -nocase -filter {name =~ "*Cortex-A9*#0"}
+# catch {stop}
+#
+# source [lindex $argv 0]
+# ps7_init
+# ps7_post_config
+#
+# disconnect
+#
+# This script must be called with this command
+# xsdb ps_ddr_init.tcl build/puzhi_p7_starlite/gateware/puzhi_p7_starlite.gen/sources_1/ip/Zynq/ps7_init.tcl
+#
+# 3. The bitstream must be loaded with
+# ./puzhi_p7_starlite.py --with-ps-ddr --cpu-type xxx --load
+#
+
 from migen import *
 
 from litex.gen import *
@@ -64,6 +89,8 @@ class _CRG(LiteXModule):
 
 class BaseSoC(SoCCore):
     def __init__(self, variant="xc7z020", toolchain="vivado", sys_clk_freq=100e6,
+            with_ps_ddr     = False,
+            hp_data_width   = 32,
             with_ethernet   = False,
             with_etherbone  = False,
             eth_ip          = "192.168.1.50",
@@ -73,8 +100,10 @@ class BaseSoC(SoCCore):
             **kwargs):
         platform = puzhi_p7_starlite.Platform(variant=variant, toolchain=toolchain)
 
-        # CRG --------------------------------------------------------------------------------------
         with_ps7 = (kwargs.get("cpu_type", None) == "zynq7000")
+        assert not (with_ps_ddr and with_ps7), "PS DDR and zynq7000 as core CPU can't be enabled at the same time"
+
+        # CRG --------------------------------------------------------------------------------------
         self.crg = _CRG(platform, sys_clk_freq, with_ps7)
 
         # SoCCore ----------------------------------------------------------------------------------
@@ -87,15 +116,10 @@ class BaseSoC(SoCCore):
         SoCCore.__init__(self, platform, sys_clk_freq, ident="LiteX SoC on Puzhi PZ Starlite", **kwargs)
 
         # Zynq7000 Integration ---------------------------------------------------------------------
+        ps = None
+
         if with_ps7:
-            self.cpu.set_ps7(name="Zynq",
-                config={
-                    **platform.ps7_config,
-                    "PCW_FPGA0_PERIPHERAL_FREQMHZ"     : sys_clk_freq / 1e6,
-                    "PCW_SDIO_PERIPHERAL_FREQMHZ"      : "125",
-                    "PCW_ACT_ENET0_PERIPHERAL_FREQMHZ" : "125.000000",
-                    "PCW_ENET0_RESET_ENABLE"           : "0",
-                })
+            ps = self.cpu
 
             self.bus.add_region("sram", SoCRegion(
                 origin = self.cpu.mem_map["sram"],
@@ -109,19 +133,51 @@ class BaseSoC(SoCCore):
             self.constants["CONFIG_CLOCK_FREQUENCY"] = 666666687
             self.bus.add_region("flash", SoCRegion(origin=0xFC00_0000, size=0x4_0000, mode="rwx"))
 
-            # Enable PS/MIO Ethernet.
-            self.cpu.add_ethernet(0, "MIO 16 .. 27", "MIO 52 .. 53")
-
-            # Enable UART0.
-            self.cpu.add_uart(0, "MIO 10 .. 11")
-
-            # Enable SDIO.
-            self.cpu.add_sdio(0, "MIO 40 .. 45", None, None, None)
             self.cpu.set_libxil({
                 "STDOUT_BASEADDRESS"            : "0xE0000000",
                 "XPAR_PS7_DDR_0_S_AXI_BASEADDR" : "0x00100000",
                 "XPAR_PS7_DDR_0_S_AXI_HIGHADDR" : "0x1FFFFFFF",
             })
+
+        # PS DDR as Main RAM (through AXI HP0) -----------------------------------------------------
+        if with_ps_ddr:
+            from litex.soc.cores.cpu import zynq7000
+            self.ps = ps = zynq7000.Zynq7000(platform=platform, variant="standard")
+
+            axi_hp0 = ps.add_axi_hp_slave(clock_domain="sys", clock_freq=sys_clk_freq, data_width=hp_data_width)
+
+            axi_hp0_region  = SoCRegion(origin=0x100000,                 size=512 * MEGABYTE - 0x100000)
+            main_ram_region = SoCRegion(origin=self.mem_map["main_ram"], size=axi_hp0_region.size)
+
+            wb           = self.bus.add_adapter("axi_hp0", axi_hp0, direction="s2m")
+            remap_module = wishbone.Interface(data_width=32, address_width=32)
+
+            self.submodules += wishbone.Remapper(
+                master      = remap_module,
+                slave       = wb,
+                src_regions = [main_ram_region],
+                dst_regions = [axi_hp0_region]
+            )
+            self.bus.add_slave("main_ram", remap_module, main_ram_region)
+
+        # PS7 Configuration ------------------------------------------------------------------------
+        if ps is not None:
+            ps.set_ps7(name="Zynq",
+                config={
+                    **platform.ps7_config,
+                    "PCW_FPGA0_PERIPHERAL_FREQMHZ"     : sys_clk_freq / 1e6,
+                    "PCW_SDIO_PERIPHERAL_FREQMHZ"      : "125",
+                    "PCW_ACT_ENET0_PERIPHERAL_FREQMHZ" : "125.000000",
+                    "PCW_ENET0_RESET_ENABLE"           : "0",
+                })
+            # Enable PS/MIO Ethernet.
+            ps.add_ethernet(0, "MIO 16 .. 27", "MIO 52 .. 53")
+
+            # Enable UART0.
+            ps.add_uart(0, "MIO 10 .. 11")
+
+            # Enable SDIO.
+            ps.add_sdio(0, "MIO 40 .. 45", None, None, None)
 
         if not with_ps7 and (with_ethernet or with_etherbone):
             self.ethphy = LiteEthPHYRGMII(
@@ -145,6 +201,7 @@ def main():
     parser = LiteXArgumentParser(platform=puzhi_p7_starlite.Platform, description="LiteX SoC on Puzhi PZ Starlite")
     parser.add_target_argument("--variant",      default="xc7z020",         help="Board variant (xc7z020 or xc7z010).")
     parser.add_target_argument("--sys-clk-freq", default=100e6, type=float, help="System clock frequency.")
+    parser.add_target_argument("--with-ps-ddr",  action="store_true",       help="Uses PS DDR via HP0 as Main RAM.")
 
     # Ethernet.
     parser.add_target_argument("--with-ethernet",  action="store_true",     help="Enable Ethernet support.")
@@ -162,6 +219,7 @@ def main():
         variant        = args.variant,
         toolchain      = args.toolchain,
         sys_clk_freq   = args.sys_clk_freq,
+        with_ps_ddr    = args.with_ps_ddr,
         with_ethernet  = args.with_ethernet,
         with_etherbone = args.with_etherbone,
         eth_ip         = args.eth_ip,
