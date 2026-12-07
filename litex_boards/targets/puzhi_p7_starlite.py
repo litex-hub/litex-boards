@@ -36,7 +36,7 @@ class _CRG(LiteXModule):
 
             if with_eth:
                 self.cd_rgmii = ClockDomain()
-                self.pll = pll = S7PLL(speedgrade=-1)
+                self.pll = pll = S7PLL(speedgrade=-2)
                 self.comb += pll.reset.eq(ResetSignal("sys"))
                 pll.register_clkin(ClockSignal("sys", sys_clk_freq))
                 # Ignore rgmii_clk to pll.clkin path created by SoC's rst.
@@ -49,7 +49,7 @@ class _CRG(LiteXModule):
             self.cd_idelay = ClockDomain()
 
             # PLL.
-            self.pll = pll = S7PLL(speedgrade=-1)
+            self.pll = pll = S7PLL(speedgrade=-2)
             self.comb += pll.reset.eq(self.rst)
             pll.register_clkin(clk50, 50e6)
             pll.create_clkout(self.cd_sys,    sys_clk_freq)
