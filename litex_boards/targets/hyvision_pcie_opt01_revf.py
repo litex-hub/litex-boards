@@ -52,6 +52,7 @@ class _CRG(LiteXModule):
 
         # PLL.
         self.pll = pll = S7MMCM(speedgrade=-1)
+        self.comb += pll.reset.eq(self.rst)
         pll.register_clkin(clk200, 200e6)
         pll.create_clkout(self.cd_sys,       sys_clk_freq)
         pll.create_clkout(self.cd_sys2x,     2*sys_clk_freq)
