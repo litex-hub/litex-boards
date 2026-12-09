@@ -95,7 +95,7 @@ class _CRG(LiteXModule):
         ]
 
         # PLL
-        self.pll = pll = GW5APLL(devicename=platform.devicename, device=platform.device)
+        self.pll = pll = GW5APLL(devicename=platform.devicename, device=platform.device, name="PLL")
         # GW5AST-138 PLL limits (Gowin UG306, section 2.3).
         pll.vco_freq_range = (650e6, 1300e6)
         self.comb += pll.reset.eq(~por_done | rst)
