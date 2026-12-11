@@ -14,10 +14,14 @@
 #
 # Verified on hardware:
 #   clk125, user_led 0-7 (active high), i2c 0/1/2, pcie_x8 0.
+# Verified on a second card (X930613-001 / 861309-001 rev B) with Quartus-generated cores, not
+# with LiteX cores:
+#   ddram, ddram_ecc and ddram_oct: UniPHY DDR3-1600 calibration on all 72 bits, then full-capacity
+#     address-signature and March C- tests.
+#   qsfp 0/1, qsfp_refclk: all eight lanes at 10.3125 Gb/s, raw PRBS through one passive DAC
+#     between the two cages, both directions at once; TX lane n arrives on RX lane n XOR 4.
 # Not verified:
-#   ddram, ddram_oct, qsfp 0/1, qsfp_refclk, pcie_x8 1.
-#   The qsfp lane assignments are the weakest data here: they are commented out in the reference
-#   design, so that design never exercised them.
+#   pcie_x8 1.
 # Known bad:
 #   i2c 3, see the note at its declaration.
 #
@@ -109,8 +113,11 @@ _io = [
     ),
 
     # QSFP+: 2 cages, 4 lanes each.
-    # Weakest provenance in this file: every QSFP transceiver line is commented out in the reference
-    # QSF, so that design never exercised them. Transcribed but unused, not hardware-proven.
+    # Every QSFP transceiver line is commented out in the reference QSF, so that design never
+    # exercised them. On a second card all eight lanes passed a raw PRBS test at 10.3125 Gb/s with
+    # the native PHY, through a DAC between the cages (TX lane n -> RX lane n XOR 4). i2c 1 reaches
+    # the cage holding the DAC end that answered at 0x50; which serial group feeds which printed
+    # cage was not measured independently.
     ("qsfp", 0,
         # rx_n: V1 T1 P1 M1
         Subsignal("rx_p", Pins("V2 T2 P2 M2"), IOStandard("1.5-V PCML")),
@@ -133,7 +140,9 @@ _io = [
 
 # 9x SK Hynix H5TC4G83BFR (4 Gb x8) => 72 DQ = 64 data + 8 ECC, 4 GiB addressable.
 #
-# No target drives these pins yet. Transcribed from the reference design's QSF, where they appear as
+# No LiteX target drives these pins yet. On a second card, a Quartus UniPHY DDR3-1600 controller on
+# exactly these pins (72 bits with ECC, OCT on B34) calibrated and passed full-capacity tests.
+# Transcribed from the reference design's QSF, where they appear as
 # `memory_mem_*`, the conduit of an Altera UniPHY `altera_mem_if_ddr3_emif`. The terminations are
 # what that IP's `*_p0_pin_assignments.tcl` emits at fit time, so the script does not have to be
 # injected mid-flow. Byte lanes are one per line, DQ group 0 first; group 8 is the ECC device.
