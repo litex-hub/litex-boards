@@ -363,6 +363,35 @@ class PmodDVI(Extension):
             ),
         ]
 
+# Camera -------------------------------------------------------------------------------------------
+
+class PmodSipeedDVP(Extension):
+    """Sipeed PMOD DVP (dual Pmod, OV5640, 8-bit DVP): https://wiki.sipeed.com/hardware/en/tang/tang-PMOD/FPGA_PMOD.html
+
+    Slot a: control/clocks, slot b: data. data[7:0] = OV5640 D[9:2] (8-bit DVP).
+    Same "cmos" resource as the docks' OV5640 connectors (usable with litex.soc.cores.ov5640).
+    pwdn has to be driven low: left floating, it picks up the adjacent href and powers the sensor
+    down as soon as its outputs are enabled.
+    """
+    slots          = {"a": None, "b": None}
+    connector_type = "pmod"
+
+    def define_io(self, platform):
+        return [
+            ("cmos", 0,
+                Subsignal("scl",   Pins("a:0")),
+                Subsignal("vsync", Pins("a:1")),
+                Subsignal("href",  Pins("a:2")),
+                Subsignal("xclk",  Pins("a:3")),
+                Subsignal("sda",   Pins("a:4")),
+                Subsignal("rst_n", Pins("a:5")),
+                Subsignal("pwdn",  Pins("a:6")),
+                Subsignal("pclk",  Pins("b:5")),
+                Subsignal("data",  Pins("b:6 b:7 b:3 b:2 b:1 b:0 b:4 a:7")),
+                *self.iostandard(platform),
+            ),
+        ]
+
 # Registry -----------------------------------------------------------------------------------------
 
 pmods = {
@@ -388,7 +417,8 @@ pmods = {
 
 # Modules plugged on several Pmods (connectors given in slot order, ex: pmod1a+pmod1b=dvi).
 multi_pmods = {
-    "dvi" : PmodDVI,
+    "dvi"        : PmodDVI,
+    "sipeed_dvp" : PmodSipeedDVP,
 }
 
 # Command line -------------------------------------------------------------------------------------
