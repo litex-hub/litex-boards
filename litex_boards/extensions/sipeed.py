@@ -761,6 +761,12 @@ _tang_mega_138k_pro_dock_connectors = [
         #                                                     (31-40).
         "  W26 W25  U26  V26  W20  Y20  V19  W19  U22  V22",
     ],
+
+    # Pmod (canonical order: pins 1-4 = PMODx_IO4..7, pins 7-10 = PMODx_IO0..3).
+    # Note PMOD0_IO1 is N26 (PCB silkscreen, checked on hardware); the schematic shows L22.
+    ["pmod0", "M26 N17 L24 T24 N18 N26 R16 R17"],
+    ["pmod1", "B24 D25 L18 H15 C24 E25 L17 H14"],
+    ["pmod2", "B21 A20 A19 A18 C21 B20 B19 A17"],
 ]
 
 class TangMega138KProDock(SipeedDock):
