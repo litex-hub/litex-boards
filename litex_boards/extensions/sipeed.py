@@ -677,7 +677,7 @@ _tang_mega_138k_pro_dock_io = [
         Subsignal("r", Pins("K17 J18 H18 G25 J19 H19")),
         Subsignal("g", Pins("G20 G21 G22 F22 K15 J16")),
         Subsignal("b", Pins("M16 M17 F18 F19 G19 F20")),
-        Subsignal("en", Pins("A24")),
+        Subsignal("de", Pins("A24")),
         Subsignal("clk", Pins("H21")),
         IOStandard("LVCMOS33"),
         Misc("PULL_MODE=NONE DRIVE=24 BANK_VCCIO=3.3")
