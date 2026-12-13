@@ -71,7 +71,6 @@ class _CRG(LiteXModule):
 
         # Clk
         clk50 = platform.request("clk50")
-        rst   = platform.request("rst")
 
         # Power on reset
         por_count = Signal(16, reset=2**16-1)
@@ -98,7 +97,9 @@ class _CRG(LiteXModule):
         self.pll = pll = GW5APLL(devicename=platform.devicename, device=platform.device, name="PLL")
         # GW5AST-138 PLL limits (Gowin UG306, section 2.3).
         pll.vco_freq_range = (650e6, 1300e6)
-        self.comb += pll.reset.eq(~por_done | rst)
+        # Note: the SoM reset button (rst, U4) is not used: it resets the FPGA itself, and U4 doesn't
+        # read reliably next to the DDR3 IOs (bank 7), which held the PLL in reset.
+        self.comb += pll.reset.eq(~por_done)
         pll.register_clkin(clk50, 50e6)
         if with_ddr3:
             # Keep the system and DDR clocks phase-aligned across the PHY stop/reset sequence.
