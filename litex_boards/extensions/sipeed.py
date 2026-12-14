@@ -672,11 +672,11 @@ _tang_mega_138k_pro_dock_io = [
 
     ("led_ws2812", 0, Pins("H16"), IOStandard("LVCMOS33")),
 
-    # LCD
+    # LCD (RGB666, LSB first: MIPI_DPI.D17..D12 = R5..R0, D11..D6 = G5..G0, D5..D0 = B5..B0).
     ("lcd", 0,
-        Subsignal("r", Pins("H19 J19 G25 H18 J18 K17")),
-        Subsignal("g", Pins("J16 K15 F22 G22 G21 G20")),
-        Subsignal("b", Pins("F20 G19 F19 F18 M17 M16")),
+        Subsignal("r", Pins("K17 J18 H18 G25 J19 H19")),
+        Subsignal("g", Pins("G20 G21 G22 F22 K15 J16")),
+        Subsignal("b", Pins("M16 M17 F18 F19 G19 F20")),
         Subsignal("en", Pins("A24")),
         Subsignal("clk", Pins("H21")),
         IOStandard("LVCMOS33"),
