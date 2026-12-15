@@ -663,10 +663,10 @@ _tang_mega_138k_pro_dock_io = [
     ("key", 1, Pins("F15"), IOStandard("LVCMOS33")),
     ("key", 2, Pins("G15"), IOStandard("LVCMOS33")),
 
-    # FAN
+    # FAN (FAN.PWM: T17, drives the fan supply switch Q9; FAN.TAC: T18).
     ("fan", 0,
-        Subsignal("pwm", Pins("T18")),
-        Subsignal("tac", Pins("T17")),
+        Subsignal("pwm", Pins("T17")),
+        Subsignal("tac", Pins("T18")),
         IOStandard("LVCMOS33")
     ),
 
