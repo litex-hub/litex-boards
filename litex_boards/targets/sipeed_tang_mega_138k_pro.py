@@ -350,7 +350,8 @@ class BaseSoC(SoCCore):
         if with_led_chaser:
             self.leds = LedChaser(
                 pads         = platform.request_remaining("led_n"), # Whatever the AE350 GPIO did not take.
-                sys_clk_freq = sys_clk_freq
+                sys_clk_freq = sys_clk_freq,
+                polarity     = 1, # Active low.
             )
 
         # Buttons ---------------------------------------------------------------------------------
