@@ -40,6 +40,7 @@ class _CRG(LiteXModule):
         with_sdram     = False, sdram_rate="1:2",
         with_ddr3      = False, ddr3_rate="1:2",
         with_video_pll = False,
+        with_lcd_pll   = False,
         with_pcie      = False,
         ):
         self.rst    = Signal()
@@ -153,6 +154,10 @@ class _CRG(LiteXModule):
                 i_CALIB    = 0, # No calibration.
                 o_CLKOUT   = self.cd_hdmi.clk
             )
+        if with_lcd_pll:
+            # 800x480 RGB LCD pixel clock (same VCO as DDR3 sys2x and HDMI 125MHz).
+            self.cd_lcd = ClockDomain()
+            pll.create_clkout(self.cd_lcd, 100e6/3, margin=1e-3)
         if with_pcie:
             pll.create_clkout(self.cd_crg_pcie, 125e6, with_reset=False)
 
@@ -180,6 +185,8 @@ class BaseSoC(SoCCore):
         with_video_terminal = False,
         with_hdmi_out_terminal  = False,
         with_hdmi_out_colorbars = False,
+        with_lcd_terminal   = False,
+        with_lcd_colorbars  = False,
         with_ddr3           = True,
         ddr3_rate           = "1:2",
         with_sdram          = False,
@@ -231,6 +238,7 @@ class BaseSoC(SoCCore):
             with_ddr3      = with_ddr3,
             ddr3_rate      = ddr3_rate,
             with_video_pll = with_video_terminal or with_hdmi_out_terminal or with_hdmi_out_colorbars,
+            with_lcd_pll   = with_lcd_terminal or with_lcd_colorbars,
             with_pcie      = with_pcie,
         )
         # SoCCore ----------------------------------------------------------------------------------
@@ -308,6 +316,25 @@ class BaseSoC(SoCCore):
                 self.add_video_terminal(phy=self.hdmi_out_phy, timings="640x480@60Hz", clock_domain="hdmi")
             if with_hdmi_out_colorbars:
                 self.add_video_colorbars(phy=self.hdmi_out_phy, timings="640x480@60Hz", clock_domain="hdmi")
+
+        # LCD (800x480 RGB LCD on the Dock's LCD connector) ----------------------------------------
+        if with_lcd_terminal or with_lcd_colorbars:
+            lcd_timings = ("800x480@52Hz", {
+                "pix_clk"       : 100e6/3,
+                "h_active"      : 800,
+                "h_blanking"    : 392,
+                "h_sync_offset" : 210,
+                "h_sync_width"  : 20,
+                "v_active"      : 480,
+                "v_blanking"    : 53,
+                "v_sync_offset" : 22,
+                "v_sync_width"  : 10,
+            })
+            self.lcdphy = VideoLCDPHY(platform.request("lcd"), clock_domain="lcd")
+            if with_lcd_terminal:
+                self.add_video_terminal(name="lcd_terminal", phy=self.lcdphy, timings=lcd_timings, clock_domain="lcd")
+            if with_lcd_colorbars:
+                self.add_video_colorbars(name="lcd_colorbars", phy=self.lcdphy, timings=lcd_timings, clock_domain="lcd")
 
         # Same mapping as the Gowin ae350_demo reference design: GPIO[2:0] = LED1..3, GPIO[5:3] = S0..S2.
         if with_ae350_leds:
@@ -437,6 +464,8 @@ def main():
     parser.add_target_argument("--with-video-terminal", action="store_true",     help="Enable Video Terminal (HDMI).")
     parser.add_target_argument("--with-hdmi-out-terminal",  action="store_true", help="Enable HDMI Out Video Terminal.")
     parser.add_target_argument("--with-hdmi-out-colorbars", action="store_true", help="Enable HDMI Out Video Colorbars.")
+    parser.add_target_argument("--with-lcd-terminal",   action="store_true",     help="Enable Video Terminal (LCD).")
+    parser.add_target_argument("--with-lcd-colorbars",  action="store_true",     help="Enable Video Colorbars (LCD).")
     ethopts = parser.target_group.add_mutually_exclusive_group()
     ethopts.add_argument("--with-ethernet",  action="store_true", help="Enable Ethernet support.")
     ethopts.add_argument("--with-etherbone", action="store_true", help="Enable Etherbone support.")
@@ -471,6 +500,8 @@ def main():
         with_video_terminal = args.with_video_terminal,
         with_hdmi_out_terminal  = args.with_hdmi_out_terminal,
         with_hdmi_out_colorbars = args.with_hdmi_out_colorbars,
+        with_lcd_terminal   = args.with_lcd_terminal,
+        with_lcd_colorbars  = args.with_lcd_colorbars,
         with_ddr3           = not args.without_ddr3,
         ddr3_rate           = args.ddr3_rate,
         with_sdram          = args.with_sdram,
