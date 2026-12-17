@@ -8,6 +8,7 @@ python3 .github/scripts/generate_board_inventory.py --write
 
 | Target | Platform module(s) | Toolchain(s) | Default sys clk | Common features | Target no-compile test |
 | --- | --- | --- | --- | --- | --- |
+| `adapteva_parallella` | adapteva_parallella | vivado | `default` | - | included |
 | `adi_adrv2crr_fmc` | adi_adrv2crr_fmc | - | `150000000.0` | PCIe | included |
 | `adi_plutosdr` | adi_plutosdr | vivado | `100000000.0` | - | included |
 | `adiuvo_forgix` | adiuvo_forgix | efinity | `32000000.0` | - | toolchain-gated: Require Efinity toolchain. |
