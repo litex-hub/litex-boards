@@ -20,8 +20,8 @@
 #     address-signature and March C- tests.
 #   qsfp 0/1, qsfp_refclk: all eight lanes at 10.3125 Gb/s, raw PRBS through one passive DAC
 #     between the two cages, both directions at once; TX lane n arrives on RX lane n XOR 4.
-# Not verified:
-#   pcie_x8 1.
+#   pcie_x8 1: Gen2 x8 link with an Avalon-MM hard IP endpoint and the transceiver settings given
+#     at its declaration, on a second card in a slot whose BIOS was set to x8x8 bifurcation.
 # Known bad:
 #   i2c 3, see the note at its declaration.
 #
@@ -90,6 +90,13 @@ _io = [
     # x8-wired slot only has edge lanes 0-7 connected, so a design on connector 1 trains at Width x0.
     # Platform.build() makes Quartus place it, see _PCIE_HIP0_ENABLE below.
     #
+    # Which half links may depend on the host and its slot configuration. On a second card, in a
+    # full-length x16 slot with one root port reporting x8 capability, images on `pcie_x8` 0 first
+    # trained Gen1 x8, then stopped linking. The BIOS was then found set to x8x8 bifurcation at Gen3;
+    # when that changed, and whether it caused the loss, was not established. In that configuration
+    # images on `pcie_x8` 1 trained at Gen2 x8 and held for 60 s, and `pcie_x8` 0 trained x1 only
+    # through a riser that connects edge lane 0 alone.
+    #
     # The reference QSF assigns differential negatives as an attribute of the positive signal
     # (`-to "PCIE1_SERIAL_RX[0](n)"`), which LiteX cannot emit. Only the positives are given here,
     # which is what Quartus wants for transceiver pins; the negatives are kept in comments.
@@ -102,14 +109,27 @@ _io = [
         # clk_n: AF5 (HCSL, 100 MHz)
         Subsignal("clk_p",   Pins("AF6"),  IOStandard("HCSL")),
     ),
+    #
+    # `pcie_x8` 1 carries the transceiver settings of the card's factory image, which differ from
+    # the Quartus defaults in six places. On the second card, in the same seating, an image with the
+    # Quartus defaults trained Gen2 x2; the same build with these settings trained Gen2 x8. That is
+    # one load of each, so which setting matters is not known. The VCCR/VCCT rail voltage on the
+    # board has not been measured. Values and method:
+    # https://github.com/h4rm0n1c/x930613-board-reference/blob/main/manual/05-pcie.md
     ("pcie_x8", 1,
         # rx_n: AV39 AT39 AP39 AM39 AH39 AF39 AD39 AB39
-        Subsignal("rx_p", Pins("AV38 AT38 AP38 AM38 AH38 AF38 AD38 AB38"), IOStandard("1.5-V PCML")),
+        Subsignal("rx_p", Pins("AV38 AT38 AP38 AM38 AH38 AF38 AD38 AB38"), IOStandard("1.5-V PCML"),
+            Misc(("XCVR_VCCR_VCCT_VOLTAGE",           "1_0V")),
+            Misc("XCVR_RX_LINEAR_EQUALIZER_CONTROL 7"), # Integer: Quartus rejects it quoted.
+            Misc(("XCVR_RX_EQ_BW_SEL",                "BW_FULL_12P5"))),
         # tx_n: AU37 AR37 AN37 AL37 AG37 AE37 AC37 AA37
-        Subsignal("tx_p", Pins("AU36 AR36 AN36 AL36 AG36 AE36 AC36 AA36"), IOStandard("1.5-V PCML")),
+        Subsignal("tx_p", Pins("AU36 AR36 AN36 AL36 AG36 AE36 AC36 AA36"), IOStandard("1.5-V PCML"),
+            Misc(("XCVR_VCCR_VCCT_VOLTAGE",      "1_0V")),
+            Misc(("XCVR_TX_PRE_EMP_INV_PRE_TAP", "ON"))),
         Subsignal("perst_n", Pins("AC28"), IOStandard("2.5 V")),
         # clk_n: AF35 (HCSL, 100 MHz)
-        Subsignal("clk_p",   Pins("AF34"), IOStandard("HCSL")),
+        Subsignal("clk_p",   Pins("AF34"), IOStandard("HCSL"),
+            Misc(("XCVR_REFCLK_PIN_TERMINATION", "DC_COUPLING_EXTERNAL_RESISTOR"))),
     ),
 
     # QSFP+: 2 cages, 4 lanes each.
