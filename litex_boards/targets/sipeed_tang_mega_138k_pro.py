@@ -351,12 +351,14 @@ class BaseSoC(SoCCore):
         if with_led_chaser:
             self.leds = LedChaser(
                 pads         = platform.request_remaining("led_n"), # Whatever the AE350 GPIO did not take.
-                sys_clk_freq = sys_clk_freq
+                sys_clk_freq = sys_clk_freq,
+                polarity     = 1, # Active low.
             )
 
         # Buttons ---------------------------------------------------------------------------------
         if with_buttons:
-            self.buttons = GPIOIn(Cat(platform.request_remaining("btn_n"))) # Whatever the AE350 GPIO did not take.
+            # Active low: invert so that a set bit means pressed. Whatever the AE350 GPIO did not take.
+            self.buttons = GPIOIn(~Cat(platform.request_remaining("btn_n")))
 
         # WS2812 -----------------------------------------------------------------------------------
         if with_rgb_led:
