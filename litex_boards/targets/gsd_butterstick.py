@@ -95,7 +95,9 @@ class _CRG(LiteXModule):
                 "85F": ("X126/Y46/ECLKSYNC1_BK2", "X126/Y46/CLKDIV1"),
             }[{"25": "25F", "45": "45F", "85": "85F"}[platform.device.split("-")[1][:2]]]
             pll.create_clkout(self.cd_sys4x_i, 4*sys_clk_freq)
-            pll.create_clkout(self.cd_sys2x_i, 2*sys_clk_freq)
+            # sys phase: center of the sys/sys2x crossing window measured on hardware at DDR3-800
+            # (~4.4ns wide, 0 degrees is ~0.5ns from its edge).
+            pll.create_clkout(self.cd_sys2x_i, 2*sys_clk_freq, phase=100)
             pll.create_clkout(self.cd_init,   25e6)
             sys2x_e = Signal()
             self.specials += [
@@ -165,7 +167,7 @@ class BaseSoC(SoCCore):
             }
             sdram_module = available_sdram_modules.get(sdram_device)
 
-            # 1:2: DDR3 at 2x sys. 1:4: DDR3 at 4x sys (DDR3-600 at 75MHz).
+            # 1:2: DDR3 at 2x sys. 1:4: DDR3 at 4x sys (DDR3-800 at 100MHz).
             if sdram_rate == "1:2":
                 phy_cls = ECP5DDRPHY
             else:
