@@ -27,6 +27,10 @@ EXCLUSION_CATEGORIES = {
 }
 
 PLATFORM_EXCLUSIONS = {
+    "adapteva_parallella": {
+        "category": "missing_default_clock",
+        "reason": "The board target uses the Zynq PS7 fabric clock.",
+    },
     "qmtech_daughterboard": {
         "category": "not_real_platform",
         "reason": "Not a real platform.",

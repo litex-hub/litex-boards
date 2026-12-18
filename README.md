@@ -95,6 +95,7 @@ Some of the supported boards, see yours? Give LiteX-Boards a try!
 
 [> Boards list
 ---------------
+    ├── adapteva_parallella
     ├── adi_adrv2crr_fmc
     ├── adi_plutosdr
     ├── adiuvo_forgix
