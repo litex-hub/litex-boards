@@ -330,7 +330,8 @@ class BaseSoC(SoCCore):
                 "v_sync_offset" : 22,
                 "v_sync_width"  : 10,
             })
-            self.lcdphy = VideoLCDPHY(platform.request("lcd"), clock_domain="lcd")
+            # DE mode: the panel only uses DE, HS/VS are not driven.
+            self.lcdphy = VideoLCDPHY(platform.request("lcd"), clock_domain="lcd", with_sync=False)
             if with_lcd_terminal:
                 self.add_video_terminal(name="lcd_terminal", phy=self.lcdphy, timings=lcd_timings, clock_domain="lcd")
             if with_lcd_colorbars:
