@@ -109,6 +109,16 @@ class BaseSoC(SoCCore):
         # SoCCore ----------------------------------------------------------------------------------
         SoCCore.__init__(self, platform, sys_clk_freq, ident="LiteX SoC on Terasic Atum A3-NANO", **kwargs)
 
+        # SDR SDRAM --------------------------------------------------------------------------------
+        if not self.integrated_main_ram_size:
+            sdrphy_cls = HalfRateGENSDRPHY if sdram_rate == "1:2" else GENSDRPHY
+            self.sdrphy = sdrphy_cls(platform.request("sdram"), sys_clk_freq)
+            self.add_sdram("sdram",
+                phy           = self.sdrphy,
+                module        = IS42VM32160G(sys_clk_freq, sdram_rate),
+                l2_cache_size = kwargs.get("l2_size", 8192)
+            )
+
         # HDMI -------------------------------------------------------------------------------------
         if with_hdmi:
             # PHY + TFP410 I2C initialization.
@@ -136,16 +146,6 @@ class BaseSoC(SoCCore):
                 self.add_video_terminal(phy=self.videophy,    timings="800x600@75Hz", clock_domain="init")
             elif with_video_framebuffer:
                 self.add_video_framebuffer(phy=self.videophy, timings="800x600@75Hz", clock_domain="init")
-
-        # SDR SDRAM --------------------------------------------------------------------------------
-        if not self.integrated_main_ram_size:
-            sdrphy_cls = HalfRateGENSDRPHY if sdram_rate == "1:2" else GENSDRPHY
-            self.sdrphy = sdrphy_cls(platform.request("sdram"), sys_clk_freq)
-            self.add_sdram("sdram",
-                phy           = self.sdrphy,
-                module        = IS42VM32160G(sys_clk_freq, sdram_rate),
-                l2_cache_size = kwargs.get("l2_size", 8192)
-            )
 
         # Ethernet / Etherbone ---------------------------------------------------------------------
         if with_eth:

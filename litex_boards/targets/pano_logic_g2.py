@@ -56,8 +56,7 @@ class BaseSoC(SoCCore):
             sys_clk_freq = int(125e6)
 
         # CRG --------------------------------------------------------------------------------------
-        with_ethernet = (with_ethernet or with_etherbone)
-        self.crg = _CRG(platform, sys_clk_freq, with_ethernet=with_ethernet)
+        self.crg = _CRG(platform, sys_clk_freq, with_ethernet=with_ethernet or with_etherbone)
 
         # SoCCore ----------------------------------------------------------------------------------
         SoCCore.__init__(self, platform, sys_clk_freq, ident="LiteX SoC on Pano Logic G2", **kwargs)

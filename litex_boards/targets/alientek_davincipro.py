@@ -70,7 +70,7 @@ class _CRG(LiteXModule):
 
         if with_hdmi:
             self.submodules.pll2 = pll2 = S7MMCM(speedgrade=-2)
-            self.comb += pll2.reset.eq(rst | self.rst)
+            self.comb += pll2.reset.eq(~rst_n | self.rst)
             pll2.register_clkin(clk50, 50e6)
             pll2.create_clkout(self.cd_hdmi,   25e6,  margin=0)
             pll2.create_clkout(self.cd_hdmi5x, 125e6, margin=0)

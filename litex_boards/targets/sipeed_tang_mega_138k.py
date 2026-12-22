@@ -326,7 +326,7 @@ class BaseSoC(SoCCore):
                 self.add_etherbone(phy=self.ethphy,
                     ip_address  = eth_ip,
                     with_ethmac = with_ethernet,
-                    data_with   = 32
+                    data_width  = 32
                 )
             if with_ethernet:
                 self.add_ethernet(phy=self.ethphy,

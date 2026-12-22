@@ -145,7 +145,6 @@ class BaseSoC(SoCCore):
         if with_i2c:
             from litex.soc.cores.bitbang import I2CMaster
             self.i2c = I2CMaster(platform.request("i2c"))
-            self.add_csr("i2c")
 
         # Ethernet / Etherbone ---------------------------------------------------------------------
         if with_ethernet or with_etherbone:
