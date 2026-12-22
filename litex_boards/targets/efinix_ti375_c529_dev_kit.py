@@ -97,6 +97,8 @@ class BaseSoC(SoCCore):
             with_ethernet    = False,
             with_etherbone   = False,
             with_ptp         = False,
+            with_ptp_clock   = False,
+            ptp_pps_pin      = "pmod2:0",
             eth_phy          = "rgmii",
             eth_ip           = "192.168.1.50",
             remote_ip        = None,
@@ -256,8 +258,26 @@ class BaseSoC(SoCCore):
                     local_ip                = eth_ip,
                     remote_ip               = remote_ip,
                     software_debug          = False,
+                    with_ptp                = with_ptp_clock,
                     with_timing_constraints = False,
                 )
+
+                # PTP Clock PPS output: rises when the seconds increment, high for 100ms.
+                if with_ptp_clock and (ptp_pps_pin is not None):
+                    platform.add_extension([("ptp_pps", 0, Pins(ptp_pps_pin), IOStandard("3.3_V_LVCMOS"))])
+                    pps       = Signal()
+                    pps_count = Signal(max=int(sys_clk_freq/10) + 1)
+                    self.sync += [
+                        If(self.ethptp.pps,
+                            pps.eq(1),
+                            pps_count.eq(int(sys_clk_freq/10) - 1),
+                        ).Elif(pps_count == 0,
+                            pps.eq(0),
+                        ).Else(
+                            pps_count.eq(pps_count - 1),
+                        )
+                    ]
+                    self.comb += platform.request("ptp_pps").eq(pps)
 
         # HDMI -------------------------------------------------------------------------------------
         if hasattr(self.cpu, "video_clk"):
@@ -456,6 +476,8 @@ def main():
     parser.add_target_argument("--with-ethernet",  action="store_true",                                          help="Enable Ethernet support.")
     parser.add_target_argument("--with-etherbone", action="store_true",                                          help="Enable Etherbone support.")
     parser.add_target_argument("--with-ptp",       action="store_true",                                          help="Enable PTP support over Etherbone.")
+    parser.add_target_argument("--with-ptp-clock", action="store_true",                                          help="Enable PTP Hardware Clock for a software PTP stack (with --with-ethernet).")
+    parser.add_target_argument("--ptp-pps-pin",    default="pmod2:0",                                            help="PPS output pin of the PTP Hardware Clock.")
     parser.add_target_argument("--eth-phy",        default=None, type=str, choices=["rgmii", "sfp0", "sfp1"], help="Ethernet PHY. Defaults to rgmii unless explicitly specified.")
     parser.add_target_argument("--eth-ip",         default="192.168.1.50",                                       help="Ethernet/Etherbone IP address.")
     parser.add_target_argument("--eth-dynamic-ip", action="store_true",                                          help="Enable dynamic Ethernet IP assignment.")
@@ -477,6 +499,8 @@ def main():
         with_ethernet    = args.with_ethernet,
         with_etherbone   = args.with_etherbone,
         with_ptp         = args.with_ptp,
+        with_ptp_clock   = args.with_ptp_clock,
+        ptp_pps_pin      = args.ptp_pps_pin,
         eth_phy          = eth_phy,
         eth_ip           = args.eth_ip,
         eth_dynamic_ip   = args.eth_dynamic_ip,
