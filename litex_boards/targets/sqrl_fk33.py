@@ -163,6 +163,8 @@ def main():
     parser.add_target_argument("--hbm-strip-origin", action="store_true",   help="Expose each mapped HBM channel with local AXI addresses.")
     parser.add_target_argument("--driver",       action="store_true",       help="Generate PCIe driver.")
     args = parser.parse_args()
+    if args.with_hbm and not (225e6 <= args.sys_clk_freq <= 450e6):
+        parser.error("--with-hbm requires a --sys-clk-freq between 225e6 and 450e6.")
     if args.pcie_ndmas < 0:
         parser.error("--pcie-ndmas must be >= 0")
     try:

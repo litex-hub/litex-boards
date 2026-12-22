@@ -125,6 +125,8 @@ def main():
     sdopts.add_argument("--with-sdcard",     action="store_true", help="Enable SDCard support.")
     parser.add_target_argument("--with-spi-flash",      action="store_true",        help="Enable memory-mapped SPI flash.")
     args = parser.parse_args()
+    if not args.with_daughterboard and (args.with_spi_sdcard or args.with_sdcard):
+        parser.error("SDCard is on the daughterboard: --with-daughterboard is required.")
 
     soc = BaseSoC(
         sys_clk_freq       = args.sys_clk_freq,

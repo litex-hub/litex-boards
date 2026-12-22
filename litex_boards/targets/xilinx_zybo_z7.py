@@ -138,6 +138,8 @@ def main():
     parser.add_target_argument("--with-switches", action="store_true",      help="Enable Switches.")
     add_pmod_args(parser)
     args = parser.parse_args()
+    if args.with_ps7 and args.variant not in ["z7-20", "original"]:
+        parser.error("--with-ps7 requires --variant=z7-20 or original.")
 
     soc = BaseSoC(
         sys_clk_freq = args.sys_clk_freq,

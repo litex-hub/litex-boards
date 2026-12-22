@@ -351,6 +351,8 @@ def main():
     parser.add_target_argument("--with-lcd-colorbars",  action="store_true", help="Enable Video Colorbars (LCD).")
     add_pmod_args(parser)
     args = parser.parse_args()
+    if args.with_pcie and args.device != "GW5AST-138C":
+        parser.error("--with-pcie requires --device=GW5AST-138C.")
 
     soc = BaseSoC(
         sys_clk_freq        = args.sys_clk_freq,
