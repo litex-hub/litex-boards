@@ -37,7 +37,7 @@ _io = [
     # EEPROM (AT24C64D)
     ("eeprom", 0,
         Subsignal("sda", Pins("W15")),
-        Subsignal("scl", Pins("W15")),
+        Subsignal("scl", Pins("V15")),
         IOStandard("LVCMOS33"),
     ),
 
