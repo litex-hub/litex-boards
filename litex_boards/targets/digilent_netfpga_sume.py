@@ -107,7 +107,7 @@ class BaseSoC(SoCCore):
 
         # Buttons ----------------------------------------------------------------------------------
         if with_buttons:
-            self.buttons = GPIOIn(Cat(platform.request_all("user_btn")))
+            self.buttons = GPIOIn(platform.request("user_btn", 0)) # user_btn 1 is used as reset (cpu_reset_n).
 
         # I2C Bus ----------------------------------------------------------------------------------
         if with_i2c:

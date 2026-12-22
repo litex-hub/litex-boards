@@ -179,7 +179,7 @@ class BaseSoC(SoCCore):
 
         # Buttons / Switches -----------------------------------------------------------------------
         if with_buttons:
-            self.buttons = GPIOIn(Cat(platform.request_all("user_btn")))
+            self.buttons = GPIOIn(Cat(*[platform.request("user_btn", n) for n in range(5)])) # user_btn 5 is used as reset (cpu_reset_n).
         if with_switches:
             self.switches = GPIOIn(Cat(platform.request_all("user_sw")))
 
