@@ -24,6 +24,10 @@ from litex.soc.cores.led import LedChaser
 from litedram.modules import W9812G6JB
 from litedram.phy import GENSDRPHY, HalfRateGENSDRPHY
 
+from liteeth.phy.s7rgmii import LiteEthPHYRGMII
+
+from litepcie.phy.s7pciephy import S7PCIEPHY
+
 # CRG ----------------------------------------------------------------------------------------------
 
 class CRG(LiteXModule):
