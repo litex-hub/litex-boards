@@ -231,7 +231,7 @@ class BaseSoC(SoCCore):
 
         # Buttons ---------------------------------------------------------------------------------
         if with_buttons:
-            self.buttons = GPIOIn(Cat(platform.request_all("user_btn")[1:]))
+            self.buttons = GPIOIn(platform.request_remaining("user_btn")) # First button is used as reset.
 
         # GPIOs ------------------------------------------------------------------------------------
         if with_pmod_gpio:
