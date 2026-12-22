@@ -200,6 +200,7 @@ Some of the supported boards, see yours? Give LiteX-Boards a try!
     ├── lattice_ice40up5k_evn
     ├── lattice_versa_ecp5
     ├── lckfb_ljpi
+    ├── lilygo_t_fpga
     ├── limesdr_mini_v2
     ├── linsn_rv901t
     ├── litex_acorn_baseboard
