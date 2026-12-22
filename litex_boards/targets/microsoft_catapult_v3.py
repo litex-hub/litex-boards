@@ -42,10 +42,10 @@ class _CRG(LiteXModule):
 # BaseSoC ------------------------------------------------------------------------------------------
 
 class BaseSoC(SoCCore):
-    def __init__(self, sys_clk_freq=100e6,
+    def __init__(self, variant="pcie", sys_clk_freq=100e6,
         with_led_chaser = True,
         **kwargs):
-        self.platform = platform = microsoft_catapult_v3.Platform()
+        self.platform = platform = microsoft_catapult_v3.Platform(variant=variant)
 
         # CRG --------------------------------------------------------------------------------------
         self.crg = self.crg = _CRG(platform, sys_clk_freq)
@@ -78,6 +78,7 @@ def main():
     args = parser.parse_args()
 
     soc = BaseSoC(
+        variant         = args.variant,
         sys_clk_freq    = args.sys_clk_freq,
         with_led_chaser = args.with_led_chaser,
         **parser.soc_argdict

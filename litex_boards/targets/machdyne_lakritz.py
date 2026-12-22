@@ -195,6 +195,7 @@ def main():
         sdram_device  = args.sdram_device,
         with_usb_host = args.with_usb_host,
         with_audio_pwm = args.with_audio_pwm,
+        with_video_framebuffer = args.with_video_framebuffer,
         **parser.soc_argdict)
     add_pmods(soc, args.pmod)
 

@@ -240,7 +240,7 @@ python3 .github/scripts/generate_board_inventory.py --write
 | `xilinx_alveo_u200` | xilinx_alveo_u200 | vivado | `125000000.0` | PCIe | included |
 | `xilinx_alveo_u250` | xilinx_alveo_u250 | vivado | `125000000.0` | PCIe | included |
 | `xilinx_alveo_u280` | xilinx_alveo_u280 | vivado | `150000000.0` | PCIe | included |
-| `xilinx_kc705` | xilinx_kc705 | vivado | `125000000.0` | Ethernet, SPI Flash, PCIe, SATA | included |
+| `xilinx_kc705` | xilinx_kc705 | vivado | `125000000.0` | Ethernet, Etherbone, SPI Flash, PCIe, SATA | included |
 | `xilinx_kcu105` | xilinx_kcu105 | vivado | `125000000.0` | Ethernet, Etherbone, SDCard, PCIe, SATA | included |
 | `xilinx_kcu116` | xilinx_kcu116 | vivado | `125000000.0` | Ethernet, Etherbone, PCIe, SATA | included |
 | `xilinx_kr260` | xilinx_kr260 | vivado | `100000000.0` | Ethernet, Etherbone | included |
