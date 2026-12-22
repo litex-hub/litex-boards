@@ -91,9 +91,9 @@ _io = [
     ("spilcd", 0,
         Subsignal("reset", Pins("47")),
         Subsignal("cs",    Pins("48")),
-        Subsignal("clk",   Pins("79")),
+        Subsignal("clk",   Pins("76")),
         Subsignal("mosi",  Pins("77")),
-        Subsignal("rs",    Pins("47")),
+        Subsignal("rs",    Pins("49")),
         IOStandard("LVCMOS33"),
     ),
 ]

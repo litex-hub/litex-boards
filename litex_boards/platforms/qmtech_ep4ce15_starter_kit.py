@@ -49,7 +49,7 @@ _io = [
         Subsignal("cs_n", Pins("E2")),
         Subsignal("clk",  Pins("K2")),
         Subsignal("mosi", Pins("D1")),
-        Subsignal("miso", Pins("E2")),
+        Subsignal("miso", Pins("K1")),
         IOStandard("3.3-V LVTTL"),
     ),
 
