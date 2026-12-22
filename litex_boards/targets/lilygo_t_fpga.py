@@ -62,6 +62,7 @@ class BaseSoC(SoCCore):
 
         # SoCCore ----------------------------------------------------------------------------------.
         kwargs["cpu_type"]             = "gowin_emcu"
+        kwargs["cpu_variant"]          = "standard" # Only variant supported by the EMCU.
         kwargs["integrated_sram_size"] = 0 # SRAM is directly attached to CPU
         kwargs["integrated_rom_size"]  = 0 # boot flash directly attached to CPU
         SoCCore.__init__(self, platform, sys_clk_freq, ident="LiteX SoC on LilyGO T-FPGA", **kwargs)
