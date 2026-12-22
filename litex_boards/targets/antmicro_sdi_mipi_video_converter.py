@@ -95,6 +95,7 @@ def main():
     parser.add_target_argument("--device",       default="LIFCL-40-9BG256C", help="FPGA device (LIFCL-40-9BG256C, LIFCL-40-9BG400C, LIFCL-40-8BG400CES, or LIFCL-40-8BG400CES2).")
     parser.add_target_argument("--sys-clk-freq", default=75e6, type=float,   help="System clock frequency.")
     parser.add_target_argument("--programmer",   default="radiant",          help="Programmer (radiant or ecpprog).")
+    parser.add_target_argument("--address", default=0x0, type=lambda x: int(x, 0), help="Flash address to program bitstream at.")
     parser.add_target_argument("--prog-target",  default="direct",           help="Programming Target (direct or flash).")
     args = parser.parse_args()
 
@@ -111,8 +112,7 @@ def main():
     if args.load:
         prog = soc.platform.create_programmer(args.prog_target, args.programmer)
         if args.programmer == "ecpprog" and args.prog_target == "flash":
-            prog.flash(address=args.address,
-                       bitstream=builder.get_bitstream_filename(mode="sram"))
+            prog.flash(args.address, builder.get_bitstream_filename(mode="sram"))
         else:
             if args.programmer == "radiant":
                 os.system("sudo modprobe -rf ftdi_sio")
