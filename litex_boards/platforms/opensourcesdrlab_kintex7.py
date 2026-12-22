@@ -77,11 +77,11 @@ _io = [
     ),
 
     # SDCard
-    ("sdcard", 0,
-        Subsignal("miso", Pins("F23")),
+    ("spisdcard", 0,
+        Subsignal("clk",  Pins("G24")),
         Subsignal("mosi", Pins("G25")),
-        Subsignal("sck",  Pins("G24")),
-        Subsignal("cs",   Pins("F24")),
+        Subsignal("cs_n", Pins("F24")),
+        Subsignal("miso", Pins("F23")),
         IOStandard("LVCMOS33")
     ),
 

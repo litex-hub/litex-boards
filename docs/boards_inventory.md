@@ -124,14 +124,14 @@ python3 .github/scripts/generate_board_inventory.py --write
 | `machdyne_kopflos` | machdyne_kopflos | trellis | `40000000.0` | Ethernet, SDCard, SPI SDCard, USB Host | included |
 | `machdyne_krote` | machdyne_krote | icestorm | `50000000.0` | - | included |
 | `machdyne_lakritz` | machdyne_lakritz | trellis | `48000000.0` | SDCard, SPI SDCard, Video Framebuffer, USB Host | included |
-| `machdyne_minze` | machdyne_minze | trellis | `48000000.0` | SDCard, SPI SDCard, USB Host | included |
+| `machdyne_minze` | machdyne_minze | trellis | `48000000.0` | SPI SDCard, USB Host | included |
 | `machdyne_mozart_ml1` | machdyne_mozart_ml1 | trellis | `48000000.0` | Ethernet, SDCard, SPI SDCard, USB Host | included |
-| `machdyne_mozart_ml2` | machdyne_mozart_ml2 | trellis | `48000000.0` | Ethernet, SDCard, SPI SDCard, USB Host | included |
+| `machdyne_mozart_ml2` | machdyne_mozart_ml2 | trellis | `48000000.0` | Ethernet, SPI SDCard, USB Host | included |
 | `machdyne_mozart_mx1` | machdyne_mozart_mx1 | vivado | `80000000.0` | Ethernet, SDCard, SPI SDCard, USB Host | included |
 | `machdyne_mozart_mx2` | machdyne_mozart_mx2 | vivado | `75000000.0` | Ethernet, SDCard, SPI SDCard, USB Host | included |
 | `machdyne_noir` | machdyne_noir | trellis | `50000000.0` | Ethernet, SDCard, SPI SDCard, USB Host | included |
 | `machdyne_schoko` | machdyne_schoko | trellis | `40000000.0` | SDCard, SPI SDCard, USB Host | included |
-| `machdyne_vanille` | machdyne_vanille | trellis | `48000000.0` | SDCard, SPI SDCard, USB Host | included |
+| `machdyne_vanille` | machdyne_vanille | trellis | `48000000.0` | SPI SDCard, USB Host | included |
 | `machdyne_vivaldi_ml1` | machdyne_vivaldi_ml1 | trellis | `48000000.0` | Ethernet, SDCard, SPI SDCard, USB Host | included |
 | `micronova_mercury2` | micronova_mercury2 | vivado | `50000000.0` | - | included |
 | `microphase_a7_lite` | microphase_a7_lite | vivado | `100000000.0` | Ethernet, SDCard, SPI SDCard, SPI Flash | included |

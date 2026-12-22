@@ -100,6 +100,8 @@ def main():
     parser.add_target_argument("--with-spi-sdcard", action="store_true",       help="Enable SPI-mode SDCard support.")
     parser.add_target_argument("--with-sdcard",     action="store_true",       help="Enable SDCard support.")
     args = parser.parse_args()
+    if (args.with_spi_sdcard or args.with_sdcard) and args.expansion != "sbus":
+        parser.error("SDCard is only available with --expansion=sbus.")
 
     soc = BaseSoC(sys_clk_freq=args.sys_clk_freq, expansion=args.expansion, **parser.soc_argdict)
     assert not (args.with_spi_sdcard and args.with_sdcard)
