@@ -113,7 +113,7 @@ python3 .github/scripts/generate_board_inventory.py --write
 | `lattice_ice40up5k_evn` | lattice_ice40up5k_evn | icestorm | `12000000.0` | - | included |
 | `lattice_versa_ecp5` | lattice_versa_ecp5 | trellis | `75000000.0` | Ethernet, Etherbone | included |
 | `lckfb_ljpi` | lckfb_ljpi | gowin | `50000000.0` | SPI Flash, Video Terminal, Video Colorbars | included |
-| `lilygo_t_fpga` | lilygo_t_fpga | apicula | `27000000.0` | EMCU | included |
+| `lilygo_t_fpga` | lilygo_t_fpga | apicula | `27000000.0` | - | included |
 | `limesdr_mini_v2` | limesdr_mini_v2 | trellis | `80000000.0` | - | included |
 | `linsn_rv901t` | linsn_rv901t | ise | `75000000.0` | Ethernet, Etherbone | included |
 | `litex_acorn_baseboard` | litex_acorn_baseboard | trellis | `75000000.0` | Ethernet, Etherbone, SDCard, SPI SDCard, SPI Flash, Video Terminal | included |
