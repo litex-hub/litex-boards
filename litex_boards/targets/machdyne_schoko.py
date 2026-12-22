@@ -186,10 +186,11 @@ def main():
     args = parser.parse_args()
 
     soc = BaseSoC(
-        toolchain    = args.toolchain,
-        revision     = args.revision,
-        device       = args.device,
-        sys_clk_freq = args.sys_clk_freq,
+        toolchain     = args.toolchain,
+        revision      = args.revision,
+        device        = args.device,
+        sys_clk_freq  = args.sys_clk_freq,
+        with_usb_host = args.with_usb_host,
         **parser.soc_argdict)
     add_pmods(soc, args.pmod)
 

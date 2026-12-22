@@ -203,5 +203,9 @@ def main():
         prog = soc.platform.create_programmer(kit=args.prog_kit)
         prog.load_bitstream(builder.get_bitstream_filename(mode="sram"))
 
+    if args.flash:
+        prog = soc.platform.create_programmer(kit=args.prog_kit)
+        prog.flash(0, builder.get_bitstream_filename(mode="flash", ext=".fs"), external=True)
+
 if __name__ == "__main__":
     main()
