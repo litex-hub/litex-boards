@@ -168,7 +168,7 @@ python3 .github/scripts/generate_board_inventory.py --write
 | `qmtech_ep4ce15_starter_kit` | qmtech_ep4ce15_starter_kit | quartus | `50000000.0` | - | included |
 | `qmtech_ep4cex5` | qmtech_ep4cex5 | quartus | `50000000.0` | Ethernet, Etherbone, SDCard, SPI SDCard, Video Terminal, Video Framebuffer | included |
 | `qmtech_ep4cgx150` | qmtech_ep4cgx150 | quartus | `90000000.0` | Ethernet, Etherbone, SDCard, SPI SDCard, Video Terminal, Video Framebuffer | included |
-| `qmtech_kintex7_devboard` | qmtech_kintex7_devboard | vivado | `100000000.0` | Ethernet, Etherbone, SDCard, SPI SDCard, SPI Flash, Video Terminal, Video Framebuffer, Video Colorbars | included |
+| `qmtech_kintex7_devboard` | qmtech_kintex7_devboard | vivado | `100000000.0` | SPI Flash | included |
 | `qmtech_wukong` | qmtech_wukong | vivado | `100000000.0` | Ethernet, Etherbone, SDCard, SPI SDCard, Video Terminal, Video Framebuffer | included |
 | `qmtech_xc7a35t` | qmtech_xc7a35t | vivado | `100000000.0` | Ethernet, Etherbone, SDCard, SPI SDCard, SPI Flash, Video Terminal, Video Framebuffer | included |
 | `qmtech_xc7k325t` | qmtech_xc7k325t | vivado | `100000000.0` | Ethernet, Etherbone, SDCard, SPI SDCard, SPI Flash, Video Terminal, Video Framebuffer, Video Colorbars | included |
