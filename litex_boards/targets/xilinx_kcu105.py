@@ -166,9 +166,13 @@ class BaseSoC(SoCCore):
             ]
             platform.add_extension(_sata_io)
 
-            # RefClk, Generate 150MHz from PLL.
+            # RefClk, Generate 150MHz from a dedicated PLL (150MHz can't be generated with the default
+            # Sys Clk on the CRG's PLL).
             self.cd_sata_refclk = ClockDomain()
-            self.crg.pll.create_clkout(self.cd_sata_refclk, 150e6)
+            self.sata_pll = sata_pll = USMMCM(speedgrade=-2)
+            self.comb += sata_pll.reset.eq(self.crg.pll.reset)
+            sata_pll.register_clkin(self.crg.pll.clkin, 125e6)
+            sata_pll.create_clkout(self.cd_sata_refclk, 150e6, margin=0)
             sata_refclk = ClockSignal("sata_refclk")
             platform.add_platform_command("set_property SEVERITY {{Warning}} [get_drc_checks REQP-1753]")
 
