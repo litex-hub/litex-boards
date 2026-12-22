@@ -161,7 +161,6 @@ def main():
     parser.add_target_argument("--revision",        default="v0",             help="Board Revision (v0).")
     parser.add_target_argument("--device",          default="12F",            help="ECP5 device (25F, 45F or 85F).")
     parser.add_target_argument("--cable",           default="usb-blaster",    help="Specify an openFPGALoader cable.")
-    parser.add_target_argument("--with-sdcard",     action="store_true",      help="Enable SDCard support.")
     parser.add_target_argument("--with-spi-sdcard", action="store_true",      help="Enable SPI-mode SDCard support.")
     parser.add_target_argument("--with-usb-host",   action="store_true",      help="Enable USB host support.")
     parser.add_target_argument("--sdram-device",    default="W9825G6KH6",     help="SDRAM device (W9825G6KH6 or IS42S16320).")
@@ -176,9 +175,6 @@ def main():
         sdram_device  = args.sdram_device,
         with_usb_host = args.with_usb_host,
         **parser.soc_argdict)
-
-    if args.with_sdcard:
-        soc.add_sdcard()
 
     if args.with_spi_sdcard:
         soc.add_spi_sdcard()

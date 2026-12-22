@@ -184,6 +184,13 @@ class QMTechDaughterboard(_QMTechDaughterboardBase):
             ),
 
             # PullUp resistors are on the board, so we don't need them in the FPGA
+            ("spisdcard", 0,
+                Subsignal("clk",  Pins("J3:11")),
+                Subsignal("mosi", Pins("J3:12")),
+                Subsignal("cs_n", Pins("J3:13")),
+                Subsignal("miso", Pins("J3:10")),
+                io_standard,
+            ),
             ("sdcard", 0,
                 Subsignal("data", Pins("J3:10 J3:9 J3:14 J3:13")),
                 Subsignal("cmd",  Pins("J3:12")),
@@ -240,6 +247,13 @@ class QMTechRP2040Daughterboard(_QMTechDaughterboardBase):
             ),
 
             # PullUp resistors are on the board, so we don't need them in the FPGA
+            ("spisdcard", 0,
+                Subsignal("clk",  Pins("J3:11")),
+                Subsignal("mosi", Pins("J3:12")),
+                Subsignal("cs_n", Pins("J3:13")),
+                Subsignal("miso", Pins("J3:10")),
+                io_standard,
+            ),
             ("sdcard", 0,
                 Subsignal("data", Pins("J3:10 J3:9 J3:14 J3:13")),
                 Subsignal("cmd",  Pins("J3:12")),

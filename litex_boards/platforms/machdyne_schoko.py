@@ -106,6 +106,16 @@ _io_v1 = [
         Misc("SLEW=FAST"),
         IOStandard("LVCMOS33")
     ),
+
+    # SD card w/ SPI-mode interface (same slot)
+    ("spisdcard", 0,
+        Subsignal("clk",  Pins("D6")),
+        Subsignal("mosi", Pins("C6"), Misc("PULLMODE=UP")),
+        Subsignal("cs_n", Pins("B6"), Misc("PULLMODE=UP")),
+        Subsignal("miso", Pins("E6"), Misc("PULLMODE=UP")),
+        Misc("SLEWRATE=FAST"),
+        IOStandard("LVCMOS33")
+    ),
 ]
 
 # Connectors ---------------------------------------------------------------------------------------
