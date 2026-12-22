@@ -200,6 +200,8 @@ def main():
     parser.add_target_argument("--with-smas",    action="store_true",       help="Enable SMAs support.")
     parser.add_target_argument("--driver",       action="store_true",       help="Generate PCIe driver.")
     args = parser.parse_args()
+    if args.with_smas and not args.with_pcie:
+        parser.error("--with-smas requires --with-pcie.")
 
     soc = BaseSoC(
         sys_clk_freq = args.sys_clk_freq,

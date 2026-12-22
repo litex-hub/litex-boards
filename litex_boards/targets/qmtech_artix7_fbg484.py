@@ -158,6 +158,15 @@ def main():
     viopts.add_argument("--with-video-terminal",    action="store_true", help="Enable Video Terminal (VGA).")
     viopts.add_argument("--with-video-framebuffer", action="store_true", help="Enable Video Framebuffer (VGA).")
     args = parser.parse_args()
+    if not args.with_daughterboard and any([
+        args.with_ethernet,
+        args.with_etherbone,
+        args.with_spi_sdcard,
+        args.with_sdcard,
+        args.with_video_terminal,
+        args.with_video_framebuffer,
+    ]):
+        parser.error("Ethernet, SDCard and Video are on the daughterboard: --with-daughterboard is required.")
 
     soc = BaseSoC(
         toolchain              = args.toolchain,

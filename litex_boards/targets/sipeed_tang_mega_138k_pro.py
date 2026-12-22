@@ -494,6 +494,8 @@ def main():
     parser.add_target_argument("--rom-boot-address", default=None, type=lambda x: int(x, 0),
         help="Application CPU address for the BIOS ROM boot method.")
     args = parser.parse_args()
+    if args.cpu_type != "gowin_ae350" and (args.with_ae350_jtag or args.with_ae350_leds or args.with_ae350_buttons or args.with_ae350_uart2):
+        parser.error("--with-ae350-* options require --cpu-type=gowin_ae350.")
 
     assert not (args.with_etherbone and args.eth_dynamic_ip)
 
