@@ -23,6 +23,9 @@ from litex_boards.platforms import myminieye_runber
 
 class _CRG(LiteXModule):
     def __init__(self, platform, sys_clk_freq):
+        if sys_clk_freq != 12e6:
+            raise ValueError("sys_clk_freq is fixed to 12MHz (Sys Clk is directly the board's clock, no PLL).")
+
         self.rst    = Signal()
         self.cd_sys = ClockDomain()
 
