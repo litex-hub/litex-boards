@@ -84,7 +84,7 @@ class BaseSoC(SoCMini):
         SoCMini.__init__(self, platform, sys_clk_freq, ident="LiteX SoC on Tang Nano", **kwargs)
 
         # Leds -------------------------------------------------------------------------------------
-        if with_led_chaser:
+        if with_led_chaser and not with_rgb_led: # The RGB Led shares the pins of the user Leds.
             self.leds = LedChaser(
                 pads         = platform.request_all("user_led"),
                 sys_clk_freq = sys_clk_freq)
