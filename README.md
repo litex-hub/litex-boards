@@ -154,6 +154,7 @@ Some of the supported boards, see yours? Give LiteX-Boards a try!
     ├── digilent_nexys_video
     ├── digilent_pynq_z1
     ├── digilent_zedboard
+    ├── ebaz4203
     ├── ebaz4205
     ├── efinix_t120_f576_dev_kit
     ├── efinix_t20_f256_dev_kit
