@@ -10,6 +10,139 @@
 
 [![](https://github.com/litex-hub/litex-boards/workflows/ci/badge.svg)](https://github.com/litex-hub/litex-boards/actions) ![License](https://img.shields.io/badge/License-BSD%202--Clause-orange.svg) [![Ask DeepWiki](https://img.shields.io/badge/DeepWiki-Ask-blue)](https://deepwiki.com/litex-hub/litex-boards)
 
+[> EBAZ4203 (Zynq-7000 PS7 + Blinky + NAND Boot)
+-------------------------------------------------
+
+Notes for building, booting, and verifying LiteX on the Ebang **EBAZ4203** control board (`xc7z010-clg400-1`). Also available at [docs/ebaz4203.md](docs/ebaz4203.md).
+
+### Hardware Summary
+
+| Item | Details |
+| --- | --- |
+| SoC | Xilinx Zynq-7000 `XC7Z010-CLG400` (dual-core ARM Cortex-A9 @ 666 MHz + Artix-7 PL) |
+| PS Clock | 33.333 MHz crystal feeding the PS only (PL pin `N18` is not connected) |
+| PL Fallback Clock | `STARTUPE2` `CFGMCLK` (~100 MHz via `BUFG`) when `--cpu-type` is not `zynq7000` |
+| PS DDR3 | 512 MiB, single 16-bit chip (`EM6GE16EWXD-12H`, configured as `MT41J256M16 RE-125`, `16 Bit`, 533 MHz) |
+| PS NAND Flash | 128 MiB 8-bit SLC NAND (`S34ML01G100TF100`, `MIO 0, 2..14`, default `BOOT=NAND(0x4)`) |
+| PS MIO Voltage | Bank 0 & Bank 1 set to `LVCMOS 3.3V` |
+| PS BIOS Console | `UART1` on mainboard header **J7** (`MIO 24` = TX, `MIO 25` = RX, 115200 8N1) |
+| PL Serial (optional) | `DATA3` header pins 19/20 (`V20` TX, `U19` RX, `LVCMOS33`) |
+| LEDs | `user_led0` = `W14` (Red, active-low), `user_led1` = `W13` (Green, active-low) |
+
+> **Note:** `PS UART1` is configured directly in `ps7_config` (`litex_boards/platforms/ebaz4203.py`) rather than via `cpu.add_uart(1, "MIO 24 .. 25")`, letting Vivado set the MIO 24/25 directions, `LVCMOS 3.3V` IO type, slew rate, clock, and 115200 baud registers properly.
+
+### Prerequisites
+
+- AMD/Xilinx **Vivado** (tested with 2025.2) with `vivado` and `xsdb` in `PATH`
+- **ARM bare-metal toolchain** (`arm-none-eabi-gcc`) in `PATH` (for `--cpu-type zynq7000` BIOS compilation)
+- Serial adapter connected to mainboard header **J7** (`115200 8N1`)
+- JTAG adapter (tested with Digilent JTAG-HS2)
+
+```sh
+export PATH="/path/to/venv/bin:/path/to/AMD/2025.2/Vivado/bin:/path/to/AMD/2025.2/gnu/aarch32/lin/gcc-arm-none-eabi/bin:$PATH"
+```
+
+### Zynq-7000 Hard-Core Mode (`--cpu-type zynq7000`)
+
+In hard-core mode:
+- The PS7 `FCLK0` (default 50 MHz) drives the LiteX `sys` clock domain.
+- The PS7 `M_AXI_GP0` master bridges to the LiteX Wishbone/CSR bus at `0x40000000`.
+- The LiteX BIOS runs on ARM Cortex-A9 from PS DDR3 (`0x00100000`–`0x1FFFFFFF`).
+- `LedChaser` drives `W14`/`W13` autonomously in `_CHASER_MODE` after configuration.
+
+Build:
+
+```sh
+python3 -m litex_boards.targets.ebaz4203 --cpu-type zynq7000 --build
+```
+
+Outputs include `build/ebaz4203/gateware/ebaz4203.bit`, `build/ebaz4203/gateware/ebaz4203.gen/sources_1/ip/Zynq/ps7_init.tcl`, and `build/ebaz4203/software/bios/bios.elf`.
+
+> If `ps7_config` or `set_libxil()` parameters change, clean stale `build/ebaz4203/gateware` and `build/ebaz4203/software/{libxil,libbase,bios}/*.{o,d,a,elf,bin}` before rebuilding (keep `build/ebaz4203/software/libxil/embeddedsw` to avoid re-cloning).
+
+Boot & load bitstream over JTAG:
+
+```sh
+python3 -m litex_boards.targets.ebaz4203 --cpu-type zynq7000 --load
+```
+
+This generates `build/ebaz4203/gateware/ps7_boot.tcl` and invokes `xsdb` with:
+
+```tcl
+connect
+targets -set -filter {name =~ "APU"}
+rst -system
+after 500
+targets -set -filter {name =~ "ARM*#0"}
+stop
+rst -processor
+source build/ebaz4203/gateware/ebaz4203.gen/sources_1/ip/Zynq/ps7_init.tcl
+ps7_init
+fpga build/ebaz4203/gateware/ebaz4203.bit
+ps7_post_config
+dow build/ebaz4203/software/bios/bios.elf
+con
+disconnect
+```
+
+Two ordering details matter on Zynq-7000:
+1. **`rst -processor`** runs after `stop` to clear any MMU/cache configuration left by NAND boot firmware; otherwise `dow` fails with `MMU section translation fault`.
+2. **`fpga`** runs **after `ps7_init` and before `ps7_post_config`** so PS–PL level shifters and `FCLK_RESET0_N` stay enabled.
+
+Verify console & PL CSRs on J7 (`115200 8N1`, e.g. `litex_term /dev/ttyUSB1`):
+
+```text
+mem_read 0x40000800 64          # identifier_mem ("LiteX SoC on EBAZ4203")
+mem_write 0x40000004 0x12345678 # ctrl_scratch
+mem_read 0x40000004             # expects 0x12345678
+mem_read 0x40000008             # ctrl_bus_errors (expects 0x00000000)
+mem_read 0x40001000             # leds_out (read-only keeps LedChaser blinking)
+```
+
+> Writing to `leds_out` (`0x40001000`) switches `LedChaser` from autonomous blinking (`_CHASER_MODE`) to manual control (`_CONTROL_MODE`).
+> The `BIOS CRC failed` message during JTAG boot is expected because `crcfbigen` patches `bios.bin`, not `bios.elf`.
+
+### Standalone NAND Boot (`BOOT.BIN`)
+
+The EBAZ4203 boots from onboard 128 MiB 8-bit SLC NAND (`S34ML01G100TF100`, `BOOT=NAND(0x4)`) by default. `ps7_config` enables the SMC NAND controller on `MIO 0 2.. 14` with 100 MHz timings matching `CYC=0x00449B66`.
+
+Build a Zynq FSBL (`fsbl.elf`) from Xilinx `embeddedsw` (`lib/sw_apps/zynq_fsbl`) with `xnandps`, `devcfg`, `PS7_POST_CONFIG`, and the Vivado-generated `ps7_init.{c,h}` (must fit in the `0x30000` OCM region), then package it with `ebaz4203.bit` and `bios.elf`:
+
+```bif
+the_ROM_image:
+{
+    [bootloader] build/ebaz4203/software/fsbl/fsbl.elf
+    build/ebaz4203/gateware/ebaz4203.bit
+    build/ebaz4203/software/bios/bios.elf
+}
+```
+
+```sh
+bootgen -arch zynq -image build/ebaz4203/boot.bif -w -o build/ebaz4203/BOOT.BIN
+bootgen -arch zynq -read build/ebaz4203/BOOT.BIN
+```
+
+Vitis 2025.2 `rdi_zynq_flash` (`program_flash`) fails to run its `mini u-boot` helper when the board is strapped for `BOOT=NAND(0x4)`. Instead, load `BOOT.BIN` to DDR3 (`0x02000000`) via `xsdb dow -data` and run a bare-metal flasher built with Xilinx's `xnandps` driver (same HW ECC and bad-block skipping as Zynq-7000 BootROM and FSBL `NandAccess()`), programming `SMC set_cycles=0x00449B66` before erasing, writing from block 0, and reading back to byte-verify.
+
+After flashing, a full power cycle or `xsdb` system reset (`rst -system`, with no JTAG bitstream/ELF loading) boots directly from NAND:
+1. FSBL initializes DDR3 and NAND (`Boot mode is NAND`, `NAND Init Done`).
+2. FSBL loads `ebaz4203.bit` via PCAP (`DMA Done !`, `FPGA Done !`) and enables PS–PL level shifters via `ps7_post_config()`.
+3. FSBL hands off to `bios.elf` at `0x00100000` (`SUCCESSFUL_HANDOFF`).
+4. LiteX BIOS comes up on J7 `UART1` (`115200 8N1`) and `LedChaser` blinks `W14`/`W13`.
+
+### PL-Only Blinky Mode (`--cpu-type null`)
+
+```sh
+python3 -m litex_boards.targets.ebaz4203 --cpu-type null --build --load
+```
+
+### Troubleshooting & Verified Status
+
+- **`DAP (APB AP transaction error, DAP status 0x30000021)` with no `APU` target in `xsdb`:** A JTAG adapter without `SRST`/`POR` pins (such as JTAG-HS2) cannot clear a wedged DAP state. Power-cycle the board completely (unplug and replug power) and retry.
+- **NAND vs. JTAG:** JTAG loading (`--load`) does not modify NAND flash. Flashing `BOOT.BIN` overwrites blocks starting at offset `0x0`. Note that a JTAG session arms the Cortex-A9 reset vector catch, so a warm reset may appear unresponsive until power-cycled.
+- **Verified status (Vivado 2025.2):** Timing met (`WNS = +1.005 ns`, `WHS = +0.015 ns`, `WPWS = +9.500 ns`), 512 MiB DDR3 read/write verified without aliasing, `BOOT.BIN` (`2,193,920` bytes, 17 blocks, 0 bad blocks) flashed and byte-verified to NAND, standalone NAND boot verified (FSBL → `ebaz4203.bit` → LiteX BIOS on J7 UART1), AXI GP0 CSR read/write verified, and `LedChaser` blinking `W14`/`W13`.
+
+
 [> Intro
 --------
 <figure>
@@ -64,9 +197,6 @@ Please use `python3 -m litex_boards.targets.<board> --help` to see the various p
 
 For contributions and cleanup work, see the [target/platform style guide](docs/board_target_style.md),
 the [extensions guide](docs/extensions.md) and the generated [board inventory](docs/boards_inventory.md).
-
-Board-specific guides:
-- [EBAZ4203 (Zynq-7000 PS7 + blinky + NAND boot)](docs/ebaz4203.md)
 
 Hoping you will find this useful and enjoy it, please contribute back if you make improvements that could be useful to others or find issues!
 
