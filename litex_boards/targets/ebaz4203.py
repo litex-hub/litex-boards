@@ -8,7 +8,7 @@
 
 # With the hard-core CPU (--cpu-type zynq7000) the PS7's AXI GP0 master is the LiteX peripheral bus, the
 # LiteX BIOS runs on the ARM Cortex-A9, and the system clock is the PS FCLK0 (50 MHz default). The BIOS
-# console is PS UART0, routed through EMIO to the DATA3 header pins 19/20 (V20/U19, see the platform).
+# console is PS UART1 on the mainboard's J7 header (MIO 24 = TX, MIO 25 = RX, 115200 8N1).
 #
 # Program the PS + PL and start the BIOS over JTAG (the board's on-board FT232H) with xsdb:
 #
@@ -18,15 +18,20 @@
 #     after 500
 #     targets -set -filter {name =~ "ARM*#0"}
 #     stop
+#     rst -processor
 #     source build/ebaz4203/gateware/ebaz4203.gen/sources_1/ip/Zynq/ps7_init.tcl
 #     ps7_init
-#     ps7_post_config
 #     fpga build/ebaz4203/gateware/ebaz4203.bit
+#     ps7_post_config
 #     dow build/ebaz4203/software/bios/bios.elf
 #     con
+#     disconnect
 #
 # A JTAG session arms the A9 reset vector catch, so a later board reset can look silent/dead; the stock
 # NAND firmware is untouched and a full power-off restores it.
+
+import os
+import subprocess
 
 from migen import *
 
@@ -88,7 +93,7 @@ class BaseSoC(SoCCore):
         # SoCCore ----------------------------------------------------------------------------------
         if kwargs.get("cpu_type", None) == "zynq7000":
             kwargs["integrated_sram_size"] = 0
-            kwargs["with_uart"]            = False  # Console uses the PS UART0 (see below).
+            kwargs["with_uart"]            = False  # Console uses PS UART1.
         SoCCore.__init__(self, platform, sys_clk_freq, ident="LiteX SoC on EBAZ4203", **kwargs)
 
         # Zynq7000 Integration ---------------------------------------------------------------------
@@ -99,13 +104,12 @@ class BaseSoC(SoCCore):
                 "PCW_M_AXI_GP0_FREQMHZ"        : sys_clk_freq / 1e6,
             })
 
-            # PS BIOS console: route PS UART0 through EMIO to the DATA3 header (V20/U19) and drive it with
-            # the libxil xuartps driver (STDOUT_BASEADDRESS = PS UART0 base address).
-            self.cpu.add_uart(0, platform.request("serial"))
+            # PS BIOS console: PS UART1 on the mainboard's J7 header (MIO 24/25) is configured in
+            # platform.ps7_config and driven with the libxil xuartps driver.
             self.cpu.set_libxil({
-                "STDOUT_BASEADDRESS"            : "0xE0000000",
+                "STDOUT_BASEADDRESS"            : "XPS_UART1_BASEADDR",
                 "XPAR_PS7_DDR_0_S_AXI_BASEADDR" : "0x00100000",
-                "XPAR_PS7_DDR_0_S_AXI_HIGHADDR" : "0x3FFFFFFF",
+                "XPAR_PS7_DDR_0_S_AXI_HIGHADDR" : "0x1FFFFFFF",
             })
 
             # BIOS / software in the PS DDR3.
@@ -145,18 +149,30 @@ def main():
 
     if args.load:
         if args.cpu_type == "zynq7000":
-            # A hard-core boot needs ps7_init + BIOS on the ARM, not just a PL load: print the xsdb steps.
-            gateware = builder.gateware_dir
-            print("Boot the BIOS on the hard-core with xsdb (attach the DATA3-19/20 serial first):")
-            print("  connect")
-            print("  targets -set -filter {name =~ \"APU\"}")
-            print("  rst -system; after 500")
-            print("  targets -set -filter {name =~ \"ARM*#0\"}; stop")
-            print(f"  source {gateware}/ebaz4203.gen/sources_1/ip/Zynq/ps7_init.tcl")
-            print("  ps7_init; ps7_post_config")
-            print(f"  fpga {builder.get_bitstream_filename(mode='sram')}")
-            print(f"  dow {builder.software_dir}/bios/bios.elf")
-            print("  con")
+            bitstream = builder.get_bitstream_filename(mode="sram")
+            build_name = os.path.splitext(os.path.basename(bitstream))[0]
+            ps7_init = os.path.join(builder.gateware_dir, f"{build_name}.gen", "sources_1", "ip", "Zynq", "ps7_init.tcl")
+            bios_elf = os.path.join(builder.software_dir, "bios", "bios.elf")
+            boot_tcl = os.path.join(builder.gateware_dir, "ps7_boot.tcl")
+            with open(boot_tcl, "w") as f:
+                f.write("\n".join([
+                    "connect",
+                    'targets -set -filter {name =~ "APU"}',
+                    "rst -system",
+                    "after 500",
+                    'targets -set -filter {name =~ "ARM*#0"}',
+                    "stop",
+                    "rst -processor",
+                    f"source {ps7_init}",
+                    "ps7_init",
+                    f"fpga {bitstream}",
+                    "ps7_post_config",
+                    f"dow {bios_elf}",
+                    "con",
+                    "disconnect",
+                    "",
+                ]))
+            subprocess.check_call(["xsdb", boot_tcl])
         else:
             prog = soc.platform.create_programmer()
             prog.load_bitstream(builder.get_bitstream_filename(mode="sram"), device=1)

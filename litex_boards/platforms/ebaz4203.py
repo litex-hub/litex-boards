@@ -63,18 +63,26 @@ _connectors = [
 # PS7 config ---------------------------------------------------------------------------------------
 
 ps7_config = {
+    # Both PS MIO banks are 3.3V on EBAZ4203.
+    "PCW_PRESET_BANK0_VOLTAGE"       : "LVCMOS 3.3V",
+    "PCW_PRESET_BANK1_VOLTAGE"       : "LVCMOS 3.3V",
     # The 33.333 MHz oscillator feeds the PS.
-    "PCW_CRYSTAL_PERIPHERAL_FREQMHZ": "33.333333",
-    "PCW_APU_PERIPHERAL_FREQMHZ"     : "666",
-    # 512 MiB DDR3 on the PS (32-bit, 2x MT41J256M16 RE-125), bank voltage handled by the DDR preset.
+    "PCW_CRYSTAL_PERIPHERAL_FREQMHZ" : "33.333333",
+    "PCW_APU_PERIPHERAL_FREQMHZ"     : "666.666687",
+    # DDR3 on the PS (single 16-bit chip, 1.5V).
     "PCW_UIPARAM_DDR_ENABLE"         : "1",
-    "PCW_UIPARAM_DDR_BUS_WIDTH"      : "32 Bit",
+    "PCW_UIPARAM_DDR_MEMORY_TYPE"    : "DDR 3",
+    "PCW_UIPARAM_DDR_BUS_WIDTH"      : "16 Bit",
     "PCW_UIPARAM_DDR_PARTNO"         : "MT41J256M16 RE-125",
-    "PCW_UIPARAM_DDR_FREQ_MHZ"       : "533",
+    "PCW_UIPARAM_DDR_FREQ_MHZ"       : "533.333313",
     # PL clock (FCLK0) drives the LiteX system clock.
     "PCW_FPGA_FCLK0_ENABLE"          : "1",
+    # PS UART1 on the mainboard's J7 header (MIO 24 = TX, MIO 25 = RX).
+    "PCW_UART_PERIPHERAL_FREQMHZ"    : "100",
+    "PCW_UART1_PERIPHERAL_ENABLE"    : "1",
+    "PCW_UART1_UART1_IO"             : "MIO 24 .. 25",
     # Enable USB0 so the PS7 exposes the USB0_VBUS_PWRFAULT pin the LiteX wrapper ties off. The port is not
-    # used on the board; enabling the (unused) controller only reserves its default MIO group.
+    # used on the board; enabling the (unused) controller only reserves its default MIO group (MIO 28..39).
     "PCW_USB0_PERIPHERAL_ENABLE"     : "1",
 }
 
