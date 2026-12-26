@@ -81,6 +81,18 @@ ps7_config = {
     "PCW_UART_PERIPHERAL_FREQMHZ"    : "100",
     "PCW_UART1_PERIPHERAL_ENABLE"    : "1",
     "PCW_UART1_UART1_IO"             : "MIO 24 .. 25",
+    # Onboard 128 MiB 8-bit SLC NAND (S34ML01G100TF100) on MIO 0, 2..14.
+    "PCW_SMC_PERIPHERAL_FREQMHZ"     : "100",
+    "PCW_NAND_PERIPHERAL_ENABLE"     : "1",
+    "PCW_NAND_NAND_IO"               : "MIO 0 2.. 14",
+    "PCW_NAND_GRP_D8_ENABLE"         : "0",
+    "PCW_NAND_CYCLES_T_RC"           : "6",
+    "PCW_NAND_CYCLES_T_WC"           : "6",
+    "PCW_NAND_CYCLES_T_REA"          : "3",
+    "PCW_NAND_CYCLES_T_WP"           : "3",
+    "PCW_NAND_CYCLES_T_CLR"          : "2",
+    "PCW_NAND_CYCLES_T_AR"           : "2",
+    "PCW_NAND_CYCLES_T_RR"           : "4",
     # Enable USB0 so the PS7 exposes the USB0_VBUS_PWRFAULT pin the LiteX wrapper ties off. The port is not
     # used on the board; enabling the (unused) controller only reserves its default MIO group (MIO 28..39).
     "PCW_USB0_PERIPHERAL_ENABLE"     : "1",
