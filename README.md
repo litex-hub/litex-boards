@@ -65,6 +65,9 @@ Please use `python3 -m litex_boards.targets.<board> --help` to see the various p
 For contributions and cleanup work, see the [target/platform style guide](docs/board_target_style.md),
 the [extensions guide](docs/extensions.md) and the generated [board inventory](docs/boards_inventory.md).
 
+Board-specific guides:
+- [EBAZ4203 (Zynq-7000 PS7 + blinky)](docs/ebaz4203.md)
+
 Hoping you will find this useful and enjoy it, please contribute back if you make improvements that could be useful to others or find issues!
 
 **A question or want to get in touch? Our IRC channel is [#litex at irc.libera.chat](https://web.libera.chat/#litex)**
