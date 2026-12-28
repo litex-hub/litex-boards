@@ -53,12 +53,12 @@ _io = [
     ),
 
     # HyperRAM (embedded in SIP, requires specific IO naming).
-    ("O_hpram_ck",      0, Pins(1)),
-    ("O_hpram_ck_n",    0, Pins(1)),
-    ("O_hpram_cs_n",    0, Pins(1)),
-    ("O_hpram_reset_n", 0, Pins(1)),
-    ("IO_hpram_dq",     0, Pins(8)),
-    ("IO_hpram_rwds",   0, Pins(1)),
+    ("O_hpram_ck",      0, Pins("IOB23A"), IOStandard("LVCMOS18")),
+    ("O_hpram_ck_n",    0, Pins("IOB15B"), IOStandard("LVCMOS18")),
+    ("O_hpram_cs_n",    0, Pins("IOB15A"), IOStandard("LVCMOS18")),
+    ("O_hpram_reset_n", 0, Pins("IOB5B"),  IOStandard("LVCMOS18")),
+    ("IO_hpram_dq",     0, Pins("IOB7A IOB7B IOB14A IOB14B IOB24B IOB25A IOB25B IOB29A"), IOStandard("LVCMOS18")),
+    ("IO_hpram_rwds",   0, Pins("IOB29B"), IOStandard("LVCMOS18")),
 
     # HDMI.
     ("hdmi", 0,
