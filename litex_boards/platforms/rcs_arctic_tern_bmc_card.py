@@ -18,8 +18,8 @@ _io = [
 
     # BMC serial (module)
     ("serial", 0,
-        Subsignal("rx", Pins("A7"), IOStandard("LVCMOS33")),
-        Subsignal("tx", Pins("B8"), IOStandard("LVCMOS33")),
+        Subsignal("rx", Pins("B8"), IOStandard("LVCMOS33")),
+        Subsignal("tx", Pins("A7"), IOStandard("LVCMOS33")),
     ),
 
     # Host serial (module)
